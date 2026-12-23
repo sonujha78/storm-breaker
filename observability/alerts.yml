@@ -25,3 +25,7 @@ groups:
         for: 30s
         labels: {severity: warning}
         annotations: {summary: "Browse p95 above 200 ms"}
+      - alert: PaymentCircuitOpen
+        expr: circuit_breaker_open == 1
+        labels: {severity: critical}
+        annotations: {summary: "Payment circuit breaker is open"}
