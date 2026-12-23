@@ -12,7 +12,7 @@ CACHE_TTL = int(os.getenv("CACHE_TTL", "30"))
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     app.state.db = await asyncpg.create_pool(
-        host="postgres", user="shop", database="shop",
+        host="pgbouncer", port=6432, user="shop", database="shop",
         password=os.environ["POSTGRES_PASSWORD"], min_size=2, max_size=10,
     )
     app.state.cache = redis.Redis(host="redis", decode_responses=True)

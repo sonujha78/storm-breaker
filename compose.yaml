@@ -3,6 +3,11 @@ name: storm-breaker
 services:
   payment-mock:
     build: ./services/payment-mock
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
     ports:
       - "127.0.0.1:8003:8000"
     mem_limit: 256m
@@ -41,11 +46,18 @@ services:
 
   catalog:
     build: ./services/catalog
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     ports:
       - "127.0.0.1:8001:8000"
     depends_on:
+      pgbouncer:
+        condition: service_healthy
       postgres:
         condition: service_healthy
       redis:
@@ -56,11 +68,18 @@ services:
 
   checkout:
     build: ./services/checkout
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     ports:
       - "127.0.0.1:8002:8000"
     depends_on:
+      pgbouncer:
+        condition: service_healthy
       postgres:
         condition: service_healthy
       payment-mock:
@@ -71,6 +90,11 @@ services:
 
   storefront:
     build: ./services/storefront
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
     ports:
       - "127.0.0.1:8010:8000"
     depends_on:
@@ -91,6 +115,22 @@ services:
       - storefront
     mem_limit: 256m
     cpus: 1.0
+    restart: unless-stopped
+
+  pgbouncer:
+    build: ./infra/pgbouncer
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "6432"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    mem_limit: 128m
+    cpus: 0.5
     restart: unless-stopped
 
 volumes:
