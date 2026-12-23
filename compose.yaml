@@ -106,7 +106,7 @@ services:
       - catalog
       - checkout
     mem_limit: 256m
-    cpus: 0.5
+    cpus: 1.5
     restart: unless-stopped
 
   haproxy:
