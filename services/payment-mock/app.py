@@ -1,9 +1,11 @@
 import uuid
 
+from metrics import instrument
 from fastapi import FastAPI
 from pydantic import BaseModel
 
 app = FastAPI(title="payment-mock")
+instrument(app)
 
 
 class Charge(BaseModel):

@@ -1,6 +1,7 @@
 from contextlib import asynccontextmanager
 
 import httpx
+from metrics import instrument
 from fastapi import FastAPI, Request, Response
 
 CATALOG_URL = "http://catalog:8000"
@@ -18,6 +19,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="storefront", lifespan=lifespan)
+instrument(app)
 
 
 async def forward(method: str, url: str, body: bytes | None = None) -> Response:

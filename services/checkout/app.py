@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 
 import asyncpg
 import httpx
+from metrics import instrument
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
@@ -28,6 +29,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="checkout", lifespan=lifespan)
+instrument(app)
 
 
 @app.get("/health")

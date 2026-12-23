@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 
 import asyncpg
 import redis.asyncio as redis
+from metrics import instrument
 from fastapi import FastAPI, HTTPException
 
 CACHE_TTL = int(os.getenv("CACHE_TTL", "30"))
@@ -22,6 +23,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="catalog", lifespan=lifespan)
+instrument(app)
 
 
 @app.get("/health")
