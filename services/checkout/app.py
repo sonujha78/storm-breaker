@@ -6,7 +6,7 @@ from contextlib import asynccontextmanager
 import asyncpg
 import httpx
 from metrics import instrument
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
 
 PAYMENT_URL = os.getenv("PAYMENT_URL", "http://payment-mock:8000")
@@ -40,28 +40,35 @@ def health():
 
 
 @app.post("/orders", status_code=201)
-async def create_order(order: Order):
+async def create_order(order: Order, idempotency_key: str | None = Header(default=None)):
     # Bulkhead: reject quickly instead of piling up behind a slow provider
     if app.state.slots.locked():
         raise HTTPException(status_code=503, detail="checkout busy")
     async with app.state.slots:
-        return await process(order)
+        return await process(order, idempotency_key)
 
 
 async def set_status(order_id: uuid.UUID, status: str):
     await app.state.db.execute("UPDATE orders SET status = $2 WHERE id = $1", order_id, status)
 
 
-async def process(order: Order):
-    order_id = uuid.uuid4()
+async def process(order: Order, key: str | None):
+    # Same key gives the same order id, so a repeat cannot create a second order
+    order_id = uuid.uuid5(uuid.NAMESPACE_URL, key) if key else uuid.uuid4()
     async with app.state.db.acquire() as conn:
         price = await conn.fetchval("SELECT price FROM products WHERE id = $1", order.product_id)
         if price is None:
             raise HTTPException(status_code=404, detail="product not found")
-        await conn.execute(
-            "INSERT INTO orders (id, product_id, quantity, status) VALUES ($1, $2, $3, 'pending')",
+        created = await conn.fetchval(
+            "INSERT INTO orders (id, product_id, quantity, status) VALUES ($1, $2, $3, 'pending') ON CONFLICT (id) DO NOTHING RETURNING id",
             order_id, order.product_id, order.quantity,
         )
+
+    if created is None:
+        status = await app.state.db.fetchval("SELECT status FROM orders WHERE id = $1", order_id)
+        if status == "paid":
+            return {"order_id": str(order_id), "status": status}
+        raise HTTPException(status_code=409, detail=f"order already {status}")
 
     # No database connection is held while waiting for the provider
     try:

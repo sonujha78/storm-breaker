@@ -1,0 +1,52 @@
+
+
+  █ THRESHOLDS 
+
+    http_req_duration{scenario:browse}
+    ✗ 'p(95)<200' p(95)=9.48s
+
+    http_req_duration{scenario:checkout}
+    ✗ 'p(95)<800' p(95)=9.74s
+
+    http_req_failed{scenario:browse}
+    ✗ 'rate<0.001' rate=4.12%
+
+    http_req_failed{scenario:checkout}
+    ✗ 'rate<0.005' rate=100.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 5761   44.834381/s
+    checks_succeeded...: 76.32% 4397 out of 5761
+    checks_failed......: 23.67% 1364 out of 5761
+
+    ✗ browse 200
+      ↳  95% — ✓ 4397 / ✗ 189
+    ✗ checkout 201
+      ↳  0% — ✓ 0 / ✗ 1175
+
+    HTTP
+    http_req_duration..............: avg=3.17s min=55.32ms med=2.2s  max=10s   p(90)=7.81s p(95)=9.57s
+      { expected_response:true }...: avg=2.78s min=55.32ms med=2.11s max=9.94s p(90)=6.2s  p(95)=7.62s
+      { scenario:browse }..........: avg=3.08s min=55.32ms med=2.23s max=10s   p(90)=7.21s p(95)=9.48s
+      { scenario:checkout }........: avg=3.53s min=87.28ms med=1.53s max=10s   p(90)=8.81s p(95)=9.74s
+    http_req_failed................: 23.67%  1364 out of 5761
+      { scenario:browse }..........: 4.12%   189 out of 4586
+      { scenario:checkout }........: 100.00% 1175 out of 1175
+    http_reqs......................: 5761    44.834381/s
+
+    EXECUTION
+    dropped_iterations.............: 240     1.867775/s
+    iteration_duration.............: avg=3.17s min=55.61ms med=2.2s  max=10s   p(90)=7.81s p(95)=9.57s
+    iterations.....................: 5761    44.834381/s
+    vus............................: 2       min=2            max=244
+    vus_max........................: 246     min=47           max=246
+
+    NETWORK
+    data_received..................: 998 kB  7.8 kB/s
+    data_sent......................: 546 kB  4.3 kB/s
+
+
+
+order rows created: 1131
