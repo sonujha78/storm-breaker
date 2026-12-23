@@ -3,6 +3,7 @@ name: storm-breaker
 services:
   payment-mock:
     build: ./services/payment-mock
+    env_file: ./observability/otel.env
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
       interval: 5s
@@ -46,6 +47,7 @@ services:
 
   catalog:
     build: ./services/catalog
+    env_file: ./observability/otel.env
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
       interval: 5s
@@ -68,6 +70,7 @@ services:
 
   checkout:
     build: ./services/checkout
+    env_file: ./observability/otel.env
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
       interval: 5s
@@ -90,6 +93,7 @@ services:
 
   storefront:
     build: ./services/storefront
+    env_file: ./observability/otel.env
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
       interval: 5s
@@ -187,6 +191,17 @@ services:
     depends_on:
       - loki
     mem_limit: 256m
+    cpus: 0.5
+    restart: unless-stopped
+
+  tempo:
+    image: grafana/tempo:2.8.2
+    command: ["-config.file=/etc/tempo.yml"]
+    volumes:
+      - ./observability/tempo.yml:/etc/tempo.yml:ro
+    ports:
+      - "127.0.0.1:3205:3200"
+    mem_limit: 512m
     cpus: 0.5
     restart: unless-stopped
 
