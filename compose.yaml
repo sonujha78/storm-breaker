@@ -39,5 +39,20 @@ services:
     cpus: 0.5
     restart: unless-stopped
 
+  catalog:
+    build: ./services/catalog
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "127.0.0.1:8001:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    mem_limit: 256m
+    cpus: 0.5
+    restart: unless-stopped
+
 volumes:
   pgdata:
