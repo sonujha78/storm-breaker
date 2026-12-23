@@ -1,5 +1,6 @@
 global:
   scrape_interval: 5s
+  evaluation_interval: 5s
 
 scrape_configs:
   - job_name: storefront
@@ -12,3 +13,10 @@ scrape_configs:
     static_configs: [{targets: ["payment-mock:8000"]}]
   - job_name: haproxy
     static_configs: [{targets: ["haproxy:8404"]}]
+
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+alerting:
+  alertmanagers:
+    - static_configs: [{targets: ["alertmanager:9093"]}]

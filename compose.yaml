@@ -137,6 +137,7 @@ services:
     image: prom/prometheus:v3.5.0
     volumes:
       - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./observability/alerts.yml:/etc/prometheus/alerts.yml:ro
     ports:
       - "127.0.0.1:9095:9090"
     mem_limit: 512m
@@ -158,6 +159,16 @@ services:
       - prometheus
     mem_limit: 512m
     cpus: 0.5
+    restart: unless-stopped
+
+  alertmanager:
+    image: prom/alertmanager:v0.28.1
+    volumes:
+      - ./observability/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+    ports:
+      - "127.0.0.1:9096:9093"
+    mem_limit: 128m
+    cpus: 0.25
     restart: unless-stopped
 
 volumes:

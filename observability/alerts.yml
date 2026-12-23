@@ -1,0 +1,27 @@
+groups:
+  - name: storm-breaker
+    rules:
+      - alert: ServiceDown
+        expr: up == 0
+        for: 30s
+        labels: {severity: critical}
+        annotations: {summary: "{{ $labels.job }} is down"}
+      - alert: CheckoutHighErrorRatio
+        expr: >
+          sum(rate(http_requests_total{job="storefront",route="/orders",status=~"5.."}[1m]))
+          / sum(rate(http_requests_total{job="storefront",route="/orders"}[1m])) > 0.005
+        for: 30s
+        labels: {severity: critical}
+        annotations: {summary: "Checkout errors above the 99.5% objective"}
+      - alert: CheckoutHighLatency
+        expr: >
+          histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{job="storefront",route="/orders"}[1m]))) > 0.8
+        for: 30s
+        labels: {severity: warning}
+        annotations: {summary: "Checkout p95 above 800 ms"}
+      - alert: BrowseHighLatency
+        expr: >
+          histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{job="storefront",route="/products/{product_id}"}[1m]))) > 0.2
+        for: 30s
+        labels: {severity: warning}
+        annotations: {summary: "Browse p95 above 200 ms"}
