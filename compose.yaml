@@ -1,0 +1,10 @@
+name: storm-breaker
+
+services:
+  payment-mock:
+    build: ./services/payment-mock
+    ports:
+      - "127.0.0.1:8003:8000"
+    mem_limit: 256m
+    cpus: 0.5
+    restart: unless-stopped
