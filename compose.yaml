@@ -78,6 +78,7 @@ services:
       retries: 10
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      PAYMENT_URL: http://toxiproxy:8666
     ports:
       - "127.0.0.1:8002:8000"
     depends_on:
@@ -202,6 +203,17 @@ services:
     ports:
       - "127.0.0.1:3205:3200"
     mem_limit: 512m
+    cpus: 0.5
+    restart: unless-stopped
+
+  toxiproxy:
+    image: ghcr.io/shopify/toxiproxy:2.12.0
+    command: ["-host=0.0.0.0", "-config=/config/toxiproxy.json"]
+    volumes:
+      - ./chaos/toxiproxy.json:/config/toxiproxy.json:ro
+    ports:
+      - "127.0.0.1:8474:8474"
+    mem_limit: 128m
     cpus: 0.5
     restart: unless-stopped
 

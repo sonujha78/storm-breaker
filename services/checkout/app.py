@@ -1,3 +1,4 @@
+import asyncio
 import os
 import uuid
 from contextlib import asynccontextmanager
@@ -22,7 +23,8 @@ async def lifespan(app: FastAPI):
         host="pgbouncer", port=6432, user="shop", database="shop",
         password=os.environ["POSTGRES_PASSWORD"], min_size=2, max_size=10,
     )
-    app.state.http = httpx.AsyncClient(base_url=PAYMENT_URL, timeout=30.0)
+    app.state.http = httpx.AsyncClient(base_url=PAYMENT_URL, timeout=httpx.Timeout(2.0, connect=0.5))
+    app.state.slots = asyncio.Semaphore(20)
     yield
     await app.state.http.aclose()
     await app.state.db.close()
@@ -39,26 +41,42 @@ def health():
 
 @app.post("/orders", status_code=201)
 async def create_order(order: Order):
+    # Bulkhead: reject quickly instead of piling up behind a slow provider
+    if app.state.slots.locked():
+        raise HTTPException(status_code=503, detail="checkout busy")
+    async with app.state.slots:
+        return await process(order)
+
+
+async def set_status(order_id: uuid.UUID, status: str):
+    await app.state.db.execute("UPDATE orders SET status = $2 WHERE id = $1", order_id, status)
+
+
+async def process(order: Order):
     order_id = uuid.uuid4()
-    async with app.state.db.acquire() as conn, conn.transaction():
-        price = await conn.fetchval(
-            "SELECT price FROM products WHERE id = $1", order.product_id
-        )
+    async with app.state.db.acquire() as conn:
+        price = await conn.fetchval("SELECT price FROM products WHERE id = $1", order.product_id)
         if price is None:
             raise HTTPException(status_code=404, detail="product not found")
-
         await conn.execute(
             "INSERT INTO orders (id, product_id, quantity, status) VALUES ($1, $2, $3, 'pending')",
             order_id, order.product_id, order.quantity,
         )
-        try:
-            r = await app.state.http.post(
-                "/charge",
-                json={"order_id": str(order_id), "amount": float(price) * order.quantity},
-            )
-            r.raise_for_status()
-        except httpx.HTTPError:
-            raise HTTPException(status_code=502, detail="payment failed")
 
-        await conn.execute("UPDATE orders SET status = 'paid' WHERE id = $1", order_id)
+    # No database connection is held while waiting for the provider
+    try:
+        r = await app.state.http.post(
+            "/charge",
+            json={"order_id": str(order_id), "amount": float(price) * order.quantity},
+        )
+        r.raise_for_status()
+    except httpx.TimeoutException:
+        # The charge may still have happened, so do not call it failed
+        await set_status(order_id, "payment_unknown")
+        raise HTTPException(status_code=504, detail="payment timed out")
+    except httpx.HTTPError:
+        await set_status(order_id, "payment_failed")
+        raise HTTPException(status_code=502, detail="payment failed")
+
+    await set_status(order_id, "paid")
     return {"order_id": str(order_id), "status": "paid"}
