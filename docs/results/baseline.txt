@@ -1,0 +1,62 @@
+Unable to find image 'grafana/k6:1.2.3' locally
+1.2.3: Pulling from grafana/k6
+b721e43a8ad5: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+2b6c90f5c19d: Pulling fs layer
+4f4fb700ef54: Already exists
+4f4fb700ef54: Pull complete
+b721e43a8ad5: Download complete
+b721e43a8ad5: Pull complete
+88aaf94dcebc: Download complete
+2b6c90f5c19d: Download complete
+2b6c90f5c19d: Pull complete
+Digest: sha256:4f82892217f3110cb233e2b2622bcc97fabc70f14bd241fbfbfe7305105c68aa
+Status: Downloaded newer image for grafana/k6:1.2.3
+
+
+  █ THRESHOLDS 
+
+    http_req_duration{scenario:browse}
+    ✓ 'p(95)<200' p(95)=56.01ms
+
+    http_req_duration{scenario:checkout}
+    ✓ 'p(95)<800' p(95)=72.88ms
+
+    http_req_failed{scenario:browse}
+    ✓ 'rate<0.001' rate=0.00%
+
+    http_req_failed{scenario:checkout}
+    ✓ 'rate<0.005' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 6002    50.004937/s
+    checks_succeeded...: 100.00% 6002 out of 6002
+    checks_failed......: 0.00%   0 out of 6002
+
+    ✓ checkout 201
+    ✓ browse 200
+
+    HTTP
+    http_req_duration..............: avg=21.09ms min=3.7ms   med=11.21ms max=536.26ms p(90)=31.84ms p(95)=56.31ms
+      { expected_response:true }...: avg=21.09ms min=3.7ms   med=11.21ms max=536.26ms p(90)=31.84ms p(95)=56.31ms
+      { scenario:browse }..........: avg=17.77ms min=3.7ms   med=10.57ms max=536.26ms p(90)=18.17ms p(95)=56.01ms
+      { scenario:checkout }........: avg=34.36ms min=11.83ms med=29.27ms max=414.3ms  p(90)=36.8ms  p(95)=72.88ms
+    http_req_failed................: 0.00%  0 out of 6002
+      { scenario:browse }..........: 0.00%  0 out of 4801
+      { scenario:checkout }........: 0.00%  0 out of 1201
+    http_reqs......................: 6002   50.004937/s
+
+    EXECUTION
+    iteration_duration.............: avg=21.41ms min=3.87ms  med=11.55ms max=536.54ms p(90)=32.24ms p(95)=56.55ms
+    iterations.....................: 6002   50.004937/s
+    vus............................: 0      min=0         max=17
+    vus_max........................: 40     min=40        max=40
+
+    NETWORK
+    data_received..................: 1.1 MB 9.4 kB/s
+    data_sent......................: 567 kB 4.7 kB/s
+
+
+
