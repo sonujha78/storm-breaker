@@ -69,5 +69,16 @@ services:
     cpus: 0.5
     restart: unless-stopped
 
+  storefront:
+    build: ./services/storefront
+    ports:
+      - "127.0.0.1:8010:8000"
+    depends_on:
+      - catalog
+      - checkout
+    mem_limit: 256m
+    cpus: 0.5
+    restart: unless-stopped
+
 volumes:
   pgdata:
