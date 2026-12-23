@@ -171,5 +171,24 @@ services:
     cpus: 0.25
     restart: unless-stopped
 
+  loki:
+    image: grafana/loki:3.5.3
+    ports:
+      - "127.0.0.1:3105:3100"
+    mem_limit: 512m
+    cpus: 0.5
+    restart: unless-stopped
+
+  alloy:
+    image: grafana/alloy:v1.10.0
+    volumes:
+      - ./observability/alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    depends_on:
+      - loki
+    mem_limit: 256m
+    cpus: 0.5
+    restart: unless-stopped
+
 volumes:
   pgdata:
