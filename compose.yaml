@@ -54,5 +54,20 @@ services:
     cpus: 0.5
     restart: unless-stopped
 
+  checkout:
+    build: ./services/checkout
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "127.0.0.1:8002:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      payment-mock:
+        condition: service_started
+    mem_limit: 256m
+    cpus: 0.5
+    restart: unless-stopped
+
 volumes:
   pgdata:
