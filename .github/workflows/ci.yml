@@ -1,0 +1,42 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Lint
+        run: |
+          pip install ruff==0.14.0
+          ruff check services
+
+      - name: Start stack
+        run: |
+          echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)" > .env
+          docker compose up -d --build --wait
+
+      - name: Smoke test
+        run: |
+          curl -fsS localhost:8090/products/1
+          curl -fsS -X POST localhost:8090/orders -H 'Content-Type: application/json' -d '{"product_id":1,"quantity":1}'
+
+      - name: Scan images
+        run: |
+          for s in storefront catalog checkout payment-mock pgbouncer; do
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.69.3 \
+              image --scanners vuln --severity CRITICAL --ignore-unfixed --exit-code 1 storm-breaker-$s
+          done
+
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs --tail=50
