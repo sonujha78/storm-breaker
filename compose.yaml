@@ -80,5 +80,18 @@ services:
     cpus: 0.5
     restart: unless-stopped
 
+  haproxy:
+    image: haproxy:3.2-alpine
+    volumes:
+      - ./infra/haproxy/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    ports:
+      - "127.0.0.1:8090:8080"
+      - "127.0.0.1:8404:8404"
+    depends_on:
+      - storefront
+    mem_limit: 256m
+    cpus: 1.0
+    restart: unless-stopped
+
 volumes:
   pgdata:
