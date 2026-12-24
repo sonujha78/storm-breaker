@@ -1,0 +1,33 @@
+
+
+  █ THRESHOLDS 
+
+    http_req_duration
+    ✓ 'p(95)<200' p(95)=123.7ms
+
+    http_req_failed
+    ✗ 'rate<0.001' rate=0.34%
+
+
+  █ TOTAL RESULTS 
+
+    HTTP
+    http_req_duration..............: avg=39.34ms min=3.32ms med=14.91ms max=1.04s p(90)=90.25ms p(95)=123.7ms 
+      { expected_response:true }...: avg=35.99ms min=3.32ms med=14.81ms max=1.04s p(90)=88.7ms  p(95)=120.94ms
+    http_req_failed................: 0.34%  41 out of 11920
+    http_reqs......................: 11920  198.522277/s
+
+    EXECUTION
+    dropped_iterations.............: 80     1.332364/s
+    iteration_duration.............: avg=39.54ms min=3.41ms med=15.12ms max=1.05s p(90)=90.45ms p(95)=123.88ms
+    iterations.....................: 11920  198.522277/s
+    vus............................: 18     min=1           max=125
+    vus_max........................: 130    min=125         max=130
+
+    NETWORK
+    data_received..................: 2.2 MB 36 kB/s
+    data_sent......................: 930 kB 16 kB/s
+
+
+
+database reads: 11

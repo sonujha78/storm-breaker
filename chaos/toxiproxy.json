@@ -1,3 +1,14 @@
 [
-  {"name": "payment", "listen": "0.0.0.0:8666", "upstream": "payment-mock:8000", "enabled": true}
+  {
+    "name": "payment",
+    "listen": "0.0.0.0:8666",
+    "upstream": "payment-mock:8000",
+    "enabled": true
+  },
+  {
+    "name": "db",
+    "listen": "0.0.0.0:8667",
+    "upstream": "pgbouncer:6432",
+    "enabled": true
+  }
 ]

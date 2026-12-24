@@ -17,7 +17,7 @@ MAX_CHECKOUTS = 30
 async def lifespan(app: FastAPI):
     # Separate pools: slow checkouts cannot use up browse connections
     app.state.catalog = httpx.AsyncClient(
-        timeout=1.0, limits=httpx.Limits(max_connections=50)
+        timeout=2.0, limits=httpx.Limits(max_connections=50)
     )
     app.state.checkout = httpx.AsyncClient(
         timeout=3.0, limits=httpx.Limits(max_connections=MAX_CHECKOUTS)

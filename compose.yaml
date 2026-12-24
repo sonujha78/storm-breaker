@@ -55,9 +55,14 @@ services:
       retries: 10
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_HOST: toxiproxy
+      DB_PORT: "8667"
+      CACHE_TTL: "5"
     ports:
       - "127.0.0.1:8001:8000"
     depends_on:
+      toxiproxy:
+        condition: service_started
       pgbouncer:
         condition: service_healthy
       postgres:
@@ -65,7 +70,7 @@ services:
       redis:
         condition: service_healthy
     mem_limit: 256m
-    cpus: 0.5
+    cpus: 1.5
     restart: unless-stopped
 
   checkout:
@@ -100,8 +105,8 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
-    ports:
-      - "127.0.0.1:8010:8000"
+    deploy:
+      replicas: 2
     depends_on:
       - catalog
       - checkout
