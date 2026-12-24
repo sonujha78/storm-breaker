@@ -1,0 +1,56 @@
+
+
+  █ THRESHOLDS 
+
+    http_req_duration{scenario:browse}
+    ✗ 'p(95)<200' p(95)=8.44s
+
+    http_req_duration{scenario:checkout}
+    ✗ 'p(95)<800' p(95)=3.97s
+
+    http_req_failed{scenario:browse}
+    ✗ 'rate<0.001' rate=2.06%
+
+    http_req_failed{scenario:checkout}
+    ✓ 'rate<0.005' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 12727  198.236492/s
+    checks_succeeded...: 98.02% 12476 out of 12727
+    checks_failed......: 1.97%  251 out of 12727
+
+    ✓ checkout 201
+    ✗ browse 200
+      ↳  97% — ✓ 11896 / ✗ 251
+
+    HTTP
+    http_req_duration..............: avg=4.91s min=48.62ms  med=4.53s max=10s   p(90)=7.21s p(95)=8.38s
+      { expected_response:true }...: avg=4.81s min=48.62ms  med=4.5s  max=9.99s p(90)=6.94s p(95)=7.83s
+      { scenario:browse }..........: avg=4.98s min=371.69ms med=4.61s max=10s   p(90)=7.29s p(95)=8.44s
+      { scenario:checkout }........: avg=3.41s min=48.62ms  med=3.46s max=4.27s p(90)=3.91s p(95)=3.97s
+    http_req_failed................: 1.97%  251 out of 12727
+      { scenario:browse }..........: 2.06%  251 out of 12147
+      { scenario:checkout }........: 0.00%  0 out of 580
+    http_reqs......................: 12727  198.236492/s
+
+    EXECUTION
+    dropped_iterations.............: 35874  558.775509/s
+    iteration_duration.............: avg=4.91s min=49.23ms  med=4.53s max=10s   p(90)=7.21s p(95)=8.38s
+    iterations.....................: 12727  198.236492/s
+    vus............................: 83     min=83           max=1038
+    vus_max........................: 1041   min=329          max=1041
+
+    NETWORK
+    data_received..................: 2.3 MB 36 kB/s
+    data_sent......................: 1.0 MB 16 kB/s
+
+
+
+storm-breaker-storefront-2 103.28%
+storm-breaker-storefront-1 102.91%
+storm-breaker-haproxy-1 11.45%
+storm-breaker-catalog-1 55.54%
+storm-breaker-checkout-1 10.54%
+ 11:44:39 up 14 days, 23:46,  1 user,  load average: 2.99, 2.07, 1.81

@@ -1,0 +1,56 @@
+
+
+  █ THRESHOLDS 
+
+    http_req_duration{scenario:browse}
+    ✗ 'p(95)<200' p(95)=283.82ms
+
+    http_req_duration{scenario:checkout}
+    ✓ 'p(95)<800' p(95)=136.59ms
+
+    http_req_failed{scenario:browse}
+    ✗ 'rate<0.001' rate=70.27%
+
+    http_req_failed{scenario:checkout}
+    ✓ 'rate<0.005' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 48534  806.333256/s
+    checks_succeeded...: 30.59% 14850 out of 48534
+    checks_failed......: 69.40% 33684 out of 48534
+
+    ✓ checkout 201
+    ✗ browse 200
+      ↳  29% — ✓ 14250 / ✗ 33684
+
+    HTTP
+    http_req_duration..............: avg=76.43ms  min=108.3µs  med=284.75µs max=706.96ms p(90)=255.63ms p(95)=283.47ms
+      { expected_response:true }...: avg=236.01ms min=19.58ms  med=235.65ms max=706.96ms p(90)=300.61ms p(95)=325.96ms
+      { scenario:browse }..........: avg=76.35ms  min=108.3µs  med=281.69µs max=706.96ms p(90)=256.11ms p(95)=283.82ms
+      { scenario:checkout }........: avg=82.56ms  min=19.58ms  med=78.01ms  max=443.57ms p(90)=120ms    p(95)=136.59ms
+    http_req_failed................: 69.40% 33684 out of 48534
+      { scenario:browse }..........: 70.27% 33684 out of 47934
+      { scenario:checkout }........: 0.00%  0 out of 600
+    http_reqs......................: 48534  806.333256/s
+
+    EXECUTION
+    dropped_iterations.............: 66     1.09651/s
+    iteration_duration.............: avg=76.62ms  min=182.29µs med=484.7µs  max=707.13ms p(90)=255.83ms p(95)=283.66ms
+    iterations.....................: 48534  806.333256/s
+    vus............................: 62     min=61             max=64
+    vus_max........................: 87     min=84             max=87
+
+    NETWORK
+    data_received..................: 10 MB  166 kB/s
+    data_sent......................: 3.9 MB 64 kB/s
+
+
+
+storm-breaker-haproxy-1 20.40%
+storm-breaker-storefront-2 93.80%
+storm-breaker-storefront-1 92.30%
+storm-breaker-catalog-1 105.20%
+storm-breaker-checkout-1 12.32%
+ 11:47:50 up 14 days, 23:49,  1 user,  load average: 3.14, 2.33, 1.96
