@@ -1,0 +1,82 @@
+- name: Health-gated rolling deploy of the storefront
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    tag: v1
+    root: "{{ playbook_dir }}/.."
+    canary: storm-breaker-canary
+  environment:
+    STOREFRONT_TAG: "{{ tag }}"
+
+  tasks:
+    - name: Release image must already exist
+      ansible.builtin.command: docker image inspect storm-breaker-storefront:{{ tag }}
+      changed_when: false
+
+    - name: Remember the running version
+      ansible.builtin.shell: >
+        docker inspect -f '{% raw %}{{.Config.Image}}{% endraw %}'
+        $(docker compose ps -q storefront | head -1)
+      args: {chdir: "{{ root }}"}
+      register: running
+      changed_when: false
+
+    - name: Deploy
+      block:
+        - name: Start a canary that receives no traffic
+          ansible.builtin.command: docker compose run -d --no-deps --name {{ canary }} storefront
+          args: {chdir: "{{ root }}"}
+
+        - name: Smoke test the canary with a real request
+          ansible.builtin.command:
+            argv:
+              - docker
+              - exec
+              - "{{ canary }}"
+              - python
+              - -c
+              - "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/products/1', timeout=5)"
+          register: smoke
+          until: smoke.rc == 0
+          retries: 5
+          delay: 2
+          changed_when: false
+
+        - name: Replace replicas one at a time
+          ansible.builtin.shell: |
+            set -eu
+            for old in $(docker compose ps -q storefront); do
+              docker compose up -d --no-deps --no-recreate --wait --scale storefront=3 storefront
+              sleep 8
+              docker stop "$old"
+              docker rm "$old"
+            done
+          args: {chdir: "{{ root }}"}
+
+        - name: Verify through the load balancer
+          ansible.builtin.uri:
+            url: http://localhost:8090/products/1
+          loop: "{{ range(10) | list }}"
+
+        - name: Record the released version
+          ansible.builtin.lineinfile:
+            path: "{{ root }}/.env"
+            regexp: "^STOREFRONT_TAG="
+            line: "STOREFRONT_TAG={{ tag }}"
+
+      rescue:
+        - name: Roll back to the previous version
+          ansible.builtin.command: docker compose up -d --no-deps --wait --scale storefront=2 storefront
+          args: {chdir: "{{ root }}"}
+          environment:
+            STOREFRONT_TAG: "{{ running.stdout.split(':') | last }}"
+
+        - name: Report the rejected release
+          ansible.builtin.fail:
+            msg: "Release {{ tag }} rejected, {{ running.stdout }} is serving"
+
+      always:
+        - name: Remove the canary
+          ansible.builtin.command: docker rm -f {{ canary }}
+          failed_when: false

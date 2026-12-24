@@ -1,0 +1,59 @@
+
+
+  █ THRESHOLDS 
+
+    http_req_duration{scenario:browse}
+    ✓ 'p(95)<200' p(95)=73.56ms
+
+    http_req_duration{scenario:checkout}
+    ✓ 'p(95)<800' p(95)=100.65ms
+
+    http_req_failed{scenario:browse}
+    ✗ 'rate<0.001' rate=74.72%
+
+    http_req_failed{scenario:checkout}
+    ✓ 'rate<0.005' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 2998   49.955756/s
+    checks_succeeded...: 40.22% 1206 out of 2998
+    checks_failed......: 59.77% 1792 out of 2998
+
+    ✓ checkout 201
+    ✗ browse 200
+      ↳  25% — ✓ 606 / ✗ 1792
+
+    HTTP
+    http_req_duration..............: avg=46.43ms min=6.42ms  med=13.67ms max=2.3s  p(90)=51.53ms p(95)=74.85ms 
+      { expected_response:true }...: avg=48.62ms min=6.42ms  med=24.08ms max=2.09s p(90)=47.31ms p(95)=60.92ms 
+      { scenario:browse }..........: avg=37.24ms min=6.42ms  med=12.63ms max=2.3s  p(90)=50.69ms p(95)=73.56ms 
+      { scenario:checkout }........: avg=83.16ms min=20.02ms med=30.99ms max=2.09s p(90)=59.76ms p(95)=100.65ms
+    http_req_failed................: 59.77% 1792 out of 2998
+      { scenario:browse }..........: 74.72% 1792 out of 2398
+      { scenario:checkout }........: 0.00%  0 out of 600
+    http_reqs......................: 2998   49.955756/s
+
+    EXECUTION
+    dropped_iterations.............: 3      0.049989/s
+    iteration_duration.............: avg=46.82ms min=6.65ms  med=14.07ms max=2.3s  p(90)=51.81ms p(95)=75.26ms 
+    iterations.....................: 2998   49.955756/s
+    vus............................: 0      min=0            max=40
+    vus_max........................: 43     min=40           max=43
+
+    NETWORK
+    data_received..................: 524 kB 8.7 kB/s
+    data_sent......................: 283 kB 4.7 kB/s
+
+
+
+ Container storm-breaker-storefront-2 Recreate 
+ Container storm-breaker-storefront-1 Recreate 
+ Container storm-breaker-storefront-2 Recreated 
+ Container storm-breaker-storefront-1 Recreated 
+ Container storm-breaker-storefront-1 Starting 
+ Container storm-breaker-storefront-1 Started 
+ Container storm-breaker-storefront-2 Starting 
+ Container storm-breaker-storefront-2 Started 
+deploy exit code: 0

@@ -1,0 +1,93 @@
+
+
+  █ THRESHOLDS 
+
+    http_req_duration{scenario:browse}
+    ✓ 'p(95)<200' p(95)=19.84ms
+
+    http_req_duration{scenario:checkout}
+    ✓ 'p(95)<800' p(95)=64.31ms
+
+    http_req_failed{scenario:browse}
+    ✓ 'rate<0.001' rate=0.00%
+
+    http_req_failed{scenario:checkout}
+    ✓ 'rate<0.005' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 3002    50.003566/s
+    checks_succeeded...: 100.00% 3002 out of 3002
+    checks_failed......: 0.00%   0 out of 3002
+
+    ✓ browse 200
+    ✓ checkout 201
+
+    HTTP
+    http_req_duration..............: avg=35.37ms min=6.9ms   med=11.93ms max=3.03s p(90)=32.62ms p(95)=40.36ms
+      { expected_response:true }...: avg=35.37ms min=6.9ms   med=11.93ms max=3.03s p(90)=32.62ms p(95)=40.36ms
+      { scenario:browse }..........: avg=29.02ms min=6.9ms   med=11.25ms max=3.01s p(90)=16.11ms p(95)=19.84ms
+      { scenario:checkout }........: avg=60.72ms min=19.42ms med=31.67ms max=3.03s p(90)=47.78ms p(95)=64.31ms
+    http_req_failed................: 0.00%  0 out of 3002
+      { scenario:browse }..........: 0.00%  0 out of 2401
+      { scenario:checkout }........: 0.00%  0 out of 601
+    http_reqs......................: 3002   50.003566/s
+
+    EXECUTION
+    iteration_duration.............: avg=35.75ms min=7.18ms  med=12.33ms max=3.03s p(90)=33.07ms p(95)=40.92ms
+    iterations.....................: 3002   50.003566/s
+    vus............................: 0      min=0         max=15
+    vus_max........................: 40     min=40        max=40
+
+    NETWORK
+    data_received..................: 562 kB 9.4 kB/s
+    data_sent......................: 284 kB 4.7 kB/s
+
+
+
+/home/sonu/storm-breaker/.venv/lib/python3.14/site-packages/ansible/_internal/_ssh/_ssh_agent.py:18: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+  from cryptography.hazmat.primitives.asymmetric.dsa import (
+[WARNING]: No inventory was parsed, only implicit localhost is available
+[WARNING]: provided hosts list is empty, only localhost is available. Note that the implicit localhost does not match 'all'
+
+PLAY [Health-gated rolling deploy of the storefront] ***************************
+
+TASK [Release image must already exist] ****************************************
+ok: [localhost]
+
+TASK [Remember the running version] ********************************************
+ok: [localhost]
+
+TASK [Start a canary that receives no traffic] *********************************
+changed: [localhost]
+
+TASK [Smoke test the canary with a real request] *******************************
+FAILED - RETRYING: [localhost]: Smoke test the canary with a real request (5 retries left).
+ok: [localhost]
+
+TASK [Replace replicas one at a time] ******************************************
+changed: [localhost]
+
+TASK [Verify through the load balancer] ****************************************
+ok: [localhost] => (item=0)
+ok: [localhost] => (item=1)
+ok: [localhost] => (item=2)
+ok: [localhost] => (item=3)
+ok: [localhost] => (item=4)
+ok: [localhost] => (item=5)
+ok: [localhost] => (item=6)
+ok: [localhost] => (item=7)
+ok: [localhost] => (item=8)
+ok: [localhost] => (item=9)
+
+TASK [Record the released version] *********************************************
+changed: [localhost]
+
+TASK [Remove the canary] *******************************************************
+changed: [localhost]
+
+PLAY RECAP *********************************************************************
+localhost                  : ok=8    changed=4    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+deploy exit code: 0

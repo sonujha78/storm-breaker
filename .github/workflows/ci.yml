@@ -32,7 +32,7 @@ jobs:
 
       - name: Scan images
         run: |
-          for s in storefront catalog checkout payment-mock pgbouncer; do
+          for s in storefront:v1 catalog checkout payment-mock pgbouncer; do
             docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.69.3 \
               image --scanners vuln --severity CRITICAL --ignore-unfixed --exit-code 1 storm-breaker-$s
           done

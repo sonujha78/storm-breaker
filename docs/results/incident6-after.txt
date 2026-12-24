@@ -1,0 +1,101 @@
+
+
+  █ THRESHOLDS 
+
+    http_req_duration{scenario:browse}
+    ✓ 'p(95)<200' p(95)=17.62ms
+
+    http_req_duration{scenario:checkout}
+    ✓ 'p(95)<800' p(95)=84.9ms
+
+    http_req_failed{scenario:browse}
+    ✓ 'rate<0.001' rate=0.00%
+
+    http_req_failed{scenario:checkout}
+    ✓ 'rate<0.005' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 3001    49.99359/s
+    checks_succeeded...: 100.00% 3001 out of 3001
+    checks_failed......: 0.00%   0 out of 3001
+
+    ✓ browse 200
+    ✓ checkout 201
+
+    HTTP
+    http_req_duration..............: avg=16.46ms min=6.78ms  med=11.57ms max=172.51ms p(90)=30.57ms p(95)=33.17ms
+      { expected_response:true }...: avg=16.46ms min=6.78ms  med=11.57ms max=172.51ms p(90)=30.57ms p(95)=33.17ms
+      { scenario:browse }..........: avg=11.77ms min=6.78ms  med=11.09ms max=60.39ms  p(90)=14.5ms  p(95)=17.62ms
+      { scenario:checkout }........: avg=35.2ms  min=19.28ms med=30.38ms max=172.51ms p(90)=50.63ms p(95)=84.9ms 
+    http_req_failed................: 0.00%  0 out of 3001
+      { scenario:browse }..........: 0.00%  0 out of 2400
+      { scenario:checkout }........: 0.00%  0 out of 601
+    http_reqs......................: 3001   49.99359/s
+
+    EXECUTION
+    iteration_duration.............: avg=16.84ms min=7.05ms  med=11.96ms max=173.05ms p(90)=31.03ms p(95)=33.5ms 
+    iterations.....................: 3001   49.99359/s
+    vus............................: 1      min=0         max=2 
+    vus_max........................: 40     min=40        max=40
+
+    NETWORK
+    data_received..................: 562 kB 9.4 kB/s
+    data_sent......................: 284 kB 4.7 kB/s
+
+
+
+/home/sonu/storm-breaker/.venv/lib/python3.14/site-packages/ansible/_internal/_ssh/_ssh_agent.py:18: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+  from cryptography.hazmat.primitives.asymmetric.dsa import (
+[WARNING]: No inventory was parsed, only implicit localhost is available
+[WARNING]: provided hosts list is empty, only localhost is available. Note that the implicit localhost does not match 'all'
+
+PLAY [Health-gated rolling deploy of the storefront] ***************************
+
+TASK [Release image must already exist] ****************************************
+ok: [localhost]
+
+TASK [Remember the running version] ********************************************
+ok: [localhost]
+
+TASK [Start a canary that receives no traffic] *********************************
+changed: [localhost]
+
+TASK [Smoke test the canary with a real request] *******************************
+FAILED - RETRYING: [localhost]: Smoke test the canary with a real request (5 retries left).
+FAILED - RETRYING: [localhost]: Smoke test the canary with a real request (4 retries left).
+FAILED - RETRYING: [localhost]: Smoke test the canary with a real request (3 retries left).
+FAILED - RETRYING: [localhost]: Smoke test the canary with a real request (2 retries left).
+FAILED - RETRYING: [localhost]: Smoke test the canary with a real request (1 retries left).
+[ERROR]: Task failed: Module failed: non-zero return code
+Origin: /home/sonu/storm-breaker/ansible/deploy.yml:31:11
+
+29           args: {chdir: "{{ root }}"}
+30
+31         - name: Smoke test the canary with a real request
+             ^ column 11
+
+fatal: [localhost]: FAILED! => {"attempts": 5, "changed": false, "cmd": ["docker", "exec", "storm-breaker-canary", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/products/1', timeout=5)"], "delta": "0:00:00.426437", "end": "2026-12-24 12:02:13.963812", "msg": "non-zero return code", "rc": 1, "start": "2026-12-24 12:02:13.537375", "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n    import urllib.request as u; u.urlopen('http://127.0.0.1:8000/products/1', timeout=5)\n                                ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.13/urllib/request.py\", line 189, in urlopen\n    return opener.open(url, data, timeout)\n           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.13/urllib/request.py\", line 495, in open\n    response = meth(req, response)\n  File \"/usr/local/lib/python3.13/urllib/request.py\", line 604, in http_response\n    response = self.parent.error(\n        'http', request, response, code, msg, hdrs)\n  File \"/usr/local/lib/python3.13/urllib/request.py\", line 533, in error\n    return self._call_chain(*args)\n           ~~~~~~~~~~~~~~~~^^^^^^^\n  File \"/usr/local/lib/python3.13/urllib/request.py\", line 466, in _call_chain\n    result = func(*args)\n  File \"/usr/local/lib/python3.13/urllib/request.py\", line 613, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 502: Bad Gateway", "stderr_lines": ["Traceback (most recent call last):", "  File \"<string>\", line 1, in <module>", "    import urllib.request as u; u.urlopen('http://127.0.0.1:8000/products/1', timeout=5)", "                                ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  File \"/usr/local/lib/python3.13/urllib/request.py\", line 189, in urlopen", "    return opener.open(url, data, timeout)", "           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^", "  File \"/usr/local/lib/python3.13/urllib/request.py\", line 495, in open", "    response = meth(req, response)", "  File \"/usr/local/lib/python3.13/urllib/request.py\", line 604, in http_response", "    response = self.parent.error(", "        'http', request, response, code, msg, hdrs)", "  File \"/usr/local/lib/python3.13/urllib/request.py\", line 533, in error", "    return self._call_chain(*args)", "           ~~~~~~~~~~~~~~~~^^^^^^^", "  File \"/usr/local/lib/python3.13/urllib/request.py\", line 466, in _call_chain", "    result = func(*args)", "  File \"/usr/local/lib/python3.13/urllib/request.py\", line 613, in http_error_default", "    raise HTTPError(req.full_url, code, msg, hdrs, fp)", "urllib.error.HTTPError: HTTP Error 502: Bad Gateway"], "stdout": "", "stdout_lines": []}
+
+TASK [Roll back to the previous version] ***************************************
+changed: [localhost]
+
+TASK [Report the rejected release] *********************************************
+[ERROR]: Task failed: Action failed: Release bad rejected, storm-breaker-storefront:v1 is serving
+Origin: /home/sonu/storm-breaker/ansible/deploy.yml:75:11
+
+73             STOREFRONT_TAG: "{{ running.stdout.split(':') | last }}"
+74
+75         - name: Report the rejected release
+             ^ column 11
+
+fatal: [localhost]: FAILED! => {"changed": false, "msg": "Release bad rejected, storm-breaker-storefront:v1 is serving"}
+
+TASK [Remove the canary] *******************************************************
+changed: [localhost]
+
+PLAY RECAP *********************************************************************
+localhost                  : ok=5    changed=3    unreachable=0    failed=1    skipped=0    rescued=1    ignored=0   
+
+deploy exit code: 2

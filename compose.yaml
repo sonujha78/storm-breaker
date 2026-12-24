@@ -99,6 +99,7 @@ services:
 
   storefront:
     build: ./services/storefront
+    image: storm-breaker-storefront:${STOREFRONT_TAG:-v1}
     env_file: ./observability/otel.env
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
